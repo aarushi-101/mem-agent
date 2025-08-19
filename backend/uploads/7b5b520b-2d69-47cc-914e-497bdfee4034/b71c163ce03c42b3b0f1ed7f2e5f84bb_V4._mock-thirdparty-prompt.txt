@@ -1,0 +1,74 @@
+Mock Service Prompt: Name Match Mock API (Spring Boot – Developer Simulation)
+You are a Spring Boot backend developer. Build a mock microservice that simulates the Name Match capability as described in the business flow above.
+________________
+
+
+The mock API must:
+* Be a self-contained Spring Boot app.
+
+* Expose a POST endpoint /api/v1/name-match that accepts:
+
+   * sourceName (String, required)
+
+   * targetName (String, required)
+
+   * clientId (Optional, String)
+
+________________
+
+
+Validation Rules:
+Field
+	Validation
+	sourceName
+	@NotBlank
+	targetName
+	@NotBlank
+	clientId
+	Optional; default config used if missing
+	________________
+
+
+Simulated Behavior:
+      1. Match % Calculation Logic:
+
+         * If sourceName equals targetName (ignoring case and spaces): 100%
+
+         * If both names share at least 50% words (by count), return 80%
+
+         * Otherwise, return 60%
+
+            2. Match Category Logic (Mock Thresholds):
+
+               * 90–100% → Strong Match → Auto-approve
+
+               * 70–89% → Medium Match → Manual Review
+
+               * <70% → Weak Match → Reject
+
+                  3. Error Simulation:
+
+                     * If sourceName contains "fail" → simulate EXTERNAL_CALL_FAILED
+
+                     * If targetName is empty → return validation error
+
+                     * Retry logic: if header X-Retry-Count < 3, simulate RETRYABLE_FAILURE
+
+                        4. Logging:
+
+                           * Log request payload, derived match %, match category, and final action
+
+________________
+
+
+Mock Response Schema (JSON):
+json
+CopyEdit
+{
+  "matchRequestId": "UUID",
+  "rawMatchPercentage": 76,
+  "matchCategory": "Medium Match",
+  "recommendedAction": "Manual Review",
+  "status": "SUCCESS",
+  "message": "Name match evaluated successfully"
+}

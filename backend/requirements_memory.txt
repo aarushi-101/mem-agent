@@ -1,0 +1,19 @@
+# Existing requirements
+fastapi==0.104.1
+uvicorn==0.24.0
+python-multipart==0.0.6
+websockets==12.0
+python-dotenv==1.0.0
+
+# Memory system requirements
+mem0ai==0.1.0
+chromadb==0.4.18
+sentence-transformers==2.2.2
+numpy==1.24.3
+pandas==2.0.3
+asyncio-throttle==1.0.2
+
+# Optional dependencies (will gracefully degrade if not available)
+# qdrant-client==1.7.0  # For mem0 vector store
+# neo4j==5.15.0  # For graph database
+# openai==1.3.0  # For mem0 LLM operations

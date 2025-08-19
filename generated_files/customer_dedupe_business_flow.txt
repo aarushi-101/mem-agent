@@ -1,0 +1,181 @@
+Business Flow Prompt: Customer Deduplication Capability for Financial Services
+
+Business Use Case:
+This capability enables automated customer deduplication as required under RBI Master Direction – KYC (2023) and Customer Due Diligence requirements. It prevents duplicate customer records by comparing incoming customer data against existing customer database using multiple matching criteria (name, mobile, email, PAN, Aadhaar, address). The system provides match confidence scores and recommended actions to ensure regulatory compliance and data integrity.
+
+________________
+
+Phases in Capability:
+
+1. Request Validation & Data Preprocessing
+Goal: Accept and validate incoming customer data, standardize and prepare it for matching against existing records.
+Trigger: Customer onboarding system, account opening process, or periodic dedupe batch jobs.
+
+Input Fields:
+Field                   Description                                    Required    Validation/Notes
+Customer ID            Unique identifier for new customer record      Yes         Auto-generated if not provided
+Full Name              Complete customer name                         Yes         Normalize case, remove extra spaces
+Mobile Number          Primary mobile number                          Yes         Format validation (+91 prefix)
+Email Address          Primary email address                          Yes         Email format validation
+PAN Number             Permanent Account Number                       Yes         PAN format validation (10 chars)
+Aadhaar Number         Aadhaar identification number                 Optional     12-digit validation if provided
+Date of Birth          Customer's date of birth                      Yes         Date format validation
+Address Line 1         Primary address                               Yes         Basic cleanup
+Address Line 2         Secondary address                             Optional     Basic cleanup
+City                   City name                                     Yes         Standardize city names
+State                  State name                                    Yes         Standardize state names
+Pincode               Area pincode                                   Yes         6-digit validation
+Client Identifier     Used to retrieve client-specific config       Optional     Default config if not provided
+
+Key Activities:
+* Validate all input fields and data formats
+* Standardize and clean data (trim spaces, normalize case, format phone numbers)
+* Fetch client-specific deduplication rules and thresholds
+* Create search keys and phonetic variations for names
+* Generate hash values for exact matching fields (PAN, Aadhaar, Email, Mobile)
+* Log incoming request with sanitized data
+
+Outputs:
+* Cleaned and standardized customer data
+* Search keys and variations
+* Hash values for exact matching
+* Request validation status
+
+________________
+
+2. Multi-Criteria Matching Engine
+Goal: Execute comprehensive matching logic against existing customer database using multiple criteria and algorithms.
+Trigger: Successful completion of Phase 1 with validated customer data.
+
+Key Activities:
+* Execute Exact Matches (Level 1):
+  - PAN Number matching
+  - Aadhaar Number matching (if provided)
+  - Mobile Number matching
+  - Email Address matching
+
+* Execute Fuzzy Matches (Level 2):
+  - Name matching using multiple algorithms:
+    * Jaro-Winkler similarity
+    * Levenshtein distance
+    * Soundex/Metaphone phonetic matching
+  - Address matching (street, city, pincode combinations)
+  - Date of Birth proximity matching (±1 day tolerance)
+
+* Calculate Composite Match Scores:
+  - Weighted scoring based on field importance
+  - Combine exact and fuzzy match results
+  - Apply client-specific weighting rules
+
+* Retrieve Top Matches:
+  - Sort by composite score (highest first)
+  - Limit to top N candidates (configurable, default: 10)
+  - Include match breakdown by field
+
+Outputs:
+* List of potential duplicate customers with match scores
+* Field-level match details
+* Composite confidence score (0-100%)
+* Match ranking and metadata
+
+________________
+
+3. Business Rule Engine & Decision Making
+Goal: Apply business rules to determine match categories and recommended actions based on composite scores and match patterns.
+Trigger: Completion of Phase 2 with potential match candidates.
+
+Key Activities:
+* Apply Client-Specific Thresholds:
+  - High Confidence (90-100%): Strong duplicate detected
+  - Medium Confidence (70-89%): Potential duplicate requiring review
+  - Low Confidence (<70%): Different customer, proceed with onboarding
+
+* Business Rule Evaluation:
+  - Exact PAN match → Automatic duplicate (regardless of other fields)
+  - Exact Mobile + Name similarity >85% → High confidence duplicate
+  - Multiple field matches → Escalate confidence level
+  - Single field match only → Reduce confidence level
+
+* Generate Recommended Actions:
+  - REJECT: Block customer onboarding (High confidence duplicate)
+  - MANUAL_REVIEW: Queue for human verification (Medium confidence)
+  - APPROVE: Proceed with onboarding (Low confidence/No significant matches)
+  - MERGE_REQUEST: Suggest merging records (High confidence with data gaps)
+
+* Create Decision Record:
+  - Final match category and confidence score
+  - Recommended action with business justification
+  - List of matched existing customers with details
+  - Rule-based decision audit trail
+
+Outputs:
+* Final deduplication decision
+* Recommended action
+* Match details and justification
+* Decision audit record
+
+________________
+
+4. Response Generation & Audit Logging
+Goal: Generate standardized API response and maintain comprehensive audit logs for regulatory compliance.
+Trigger: Completion of Phase 3 with final deduplication decision.
+
+Key Activities:
+* Generate API Response:
+  - Request ID and timestamp
+  - Deduplication status (DUPLICATE/POTENTIAL_DUPLICATE/UNIQUE)
+  - Confidence score and match category
+  - Recommended action
+  - List of matched customer IDs (if any)
+  - Business justification message
+
+* Audit Log Creation:
+  - Complete input data (sanitized for PII)
+  - All match attempts and scores
+  - Business rule applications
+  - Final decision and timestamp
+  - Processing time metrics
+
+* Integration Hooks:
+  - Send notifications to downstream systems
+  - Update customer master database status
+  - Trigger workflow actions based on decision
+  - Generate compliance reports
+
+* Error Handling:
+  - Database connectivity issues
+  - External service timeouts
+  - Data validation failures
+  - System performance degradation
+
+Outputs:
+* Standardized API response
+* Comprehensive audit logs
+* System integration triggers
+* Performance metrics
+
+________________
+
+Design Considerations:
+* Multi-algorithm matching for accuracy
+* Configurable thresholds per client
+* Real-time and batch processing modes
+* PII data protection and masking
+* Horizontal scaling for high-volume processing
+* Regulatory compliance audit trails
+* Performance optimization for large datasets
+* Fallback mechanisms for service degradation
+
+Integration Points:
+* Customer Onboarding Systems
+* KYC Processing Engines
+* Core Banking Systems
+* Compliance Reporting Systems
+* Customer Master Database
+* Document Management Systems
+
+Compliance Requirements:
+* RBI Master Direction – KYC (2023)
+* Data Protection and Privacy Laws
+* Financial Action Task Force (FATF) guidelines
+* Internal audit and risk management policies

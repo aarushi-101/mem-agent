@@ -1,0 +1,65 @@
+Common Guidelines
+-----------------
+
+- Use Java 21 with Maven-based Spring Boot application 
+- Use PostgreSQL as the primary database
+- Use Flyway for schema versioning
+- Do not use Lombok. All boilerplate code (getters, setters, constructors, etc.) must be written explicitly in Java. This ensures compatibility with Java 21 and above.
+- Do not use Mockito. Use only built-in Spring Boot testing utilities and JUnit 5 for all tests (unit, integration, regression)
+- Server port should be dynamically configurable via an environment variable (e.g., SERVER_PORT )
+- The context path should be:
+	- For the main : /api/{capability-name}
+	- For the mock : /api/{capability-name}/internal
+- Include a dedicated HealthController class with basic health check endpoints (/health/ready, /health/live) separate from business/service controllers
+- A separate HealthController.java file should be created to expose the health check endpoint. The health check URL must follow the structure:
+    /v1/{capability-name}/{mode}/health
+    {capability-name} should be in lowercase and use kebab-case (i.e., words separated by hyphens). For example:
+      - cif ➝ /v1/cif/original/health
+      - documentUploadDownload ➝ /v1/document-upload-download/mock/health
+
+    {mode} should be either original or mock, and the controller file should be placed in the corresponding folder (original or mock).
+    
+- Include proper CORS configuration using a CorsConfigurationSource bean or WebMvcConfigurer override, allowing all origins for development (should be configurable for production)
+- Follow best practices for:
+  - Immutability of key domain data
+  - Validation (e.g. @NotNull, @Pattern, and business rule validations)
+  - Audit-ready logging with sensitive data (like Aadhaar, PAN) masked or redacted
+  - Standardized error handling, using exception handlers that return structured error responses
+  - Data privacy and retention: avoid storing unnecessary PII and ensure sensitive fields are encrypted or hashed
+- Include:
+  - Properly annotated Entity classes with explicit accessors and mutators
+  - Well-structured DTOs and Enums
+  - Layered architecture: Repositories, Services, and Controllers
+  - Comprehensive test coverage including:
+    - Unit tests for services and utilities
+    - Integration tests with in-memory PostgreSQL (e.g., Testcontainers or H2 for isolation)
+    - Regression tests for critical business logic paths
+
+
+Project Structure
+----------------
+The project consists of two separate applications:
+
+1. Original Service (Main Application)
+   Location: /original-code/
+   - Contains the main business logic implementation
+   - Integrates with the mock third-party service
+  
+
+2. Mock Service (Third-party Simulator)
+   Location: /mock-code/
+   - Simulates the third-party API for development and testing
+  
+
+Each application should follow this structure:
+/
+├── src/
+│   ├── main/
+│   │   ├── java/        # Java source files
+│   │   └── resources/   # Configuration files
+│   └── test/            # Test files
+├── pom.xml              # Maven configuration
+└── swagger/             # OpenAPI specification
+    └── {capability-name}-[original|mock]-openapi.yaml
+
+Both applications should be standalone Spring Boot services that can be run independently.

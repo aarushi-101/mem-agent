@@ -1,0 +1,51 @@
+/Users/aarushisingh/Desktop/Langgraph-Claude_code_sdk copy/backend/memory_enhanced_main.py:277: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [63827]
+INFO:     Waiting for application startup.
+INFO:memory_enhanced_main:🧠 Initializing memory components...
+ERROR:memory_layer.mem0_manager:❌ Failed to initialize mem0: 'dict' object has no attribute 'embedder'
+INFO:memory_layer.mem0_manager:📝 Using fallback in-memory storage
+INFO:memory_enhanced_main:✅ Memory manager initialized
+INFO:chromadb.telemetry.product.posthog:Anonymized telemetry enabled. See                     https://docs.trychroma.com/telemetry for more information.
+INFO:memory_enhanced_main:✅ Vector service initialized
+INFO:memory_enhanced_main:✅ Document processor initialized
+INFO:memory_enhanced_main:⚠️ Dynamic context service skipped (dependencies missing)
+INFO:memory_enhanced_main:✅ Enhanced integration service initialized
+INFO:memory_enhanced_main:🎉 Memory system ready!
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+⚠️ SentenceTransformers import error: cannot import name 'cached_download' from 'huggingface_hub' (/Users/aarushisingh/Desktop/Langgraph-Claude_code_sdk copy/venv_memory/lib/python3.11/site-packages/huggingface_hub/__init__.py)
+⚠️ Dynamic context service not available: No module named 'services.file_upload_handler'
+⚠️ Dynamic context service not available: No module named 'services.file_upload_handler'
+📊 Vector store initialized with 0 documents
+INFO:     127.0.0.1:62880 - "GET /health HTTP/1.1" 200 OK
+INFO:     103.110.48.15:0 - "GET /sessions/afec4c9e-dabd-4264-b8f9-12b59a816853/files HTTP/1.1" 200 OK
+INFO:     103.110.48.15:0 - "GET /sessions/afec4c9e-dabd-4264-b8f9-12b59a816853/files HTTP/1.1" 200 OK
+INFO:     ('103.110.48.15', 0) - "WebSocket /ws/afec4c9e-dabd-4264-b8f9-12b59a816853" [accepted]
+INFO:     connection open
+INFO:memory_enhanced_main:WebSocket disconnected for session afec4c9e-dabd-4264-b8f9-12b59a816853
+INFO:     connection closed
+INFO:     127.0.0.1:63054 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63054 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63127 - "GET /health HTTP/1.1" 200 OK
+INFO:     103.110.48.15:0 - "GET /sessions/fbb7d88d-e5f1-42fd-a80e-5db5f1cbd5cf/files HTTP/1.1" 200 OK
+INFO:     103.110.48.15:0 - "GET /sessions/fbb7d88d-e5f1-42fd-a80e-5db5f1cbd5cf/files HTTP/1.1" 200 OK
+INFO:     ('103.110.48.15', 0) - "WebSocket /ws/fbb7d88d-e5f1-42fd-a80e-5db5f1cbd5cf" [accepted]
+INFO:     connection open
+INFO:memory_enhanced_main:WebSocket disconnected for session fbb7d88d-e5f1-42fd-a80e-5db5f1cbd5cf
+INFO:     connection closed
+INFO:     103.110.48.15:0 - "GET /sessions/c0a300f6-dfae-4f57-98a5-4cf9d8ea030d/files HTTP/1.1" 200 OK
+INFO:     ('103.110.48.15', 0) - "WebSocket /ws/c0a300f6-dfae-4f57-98a5-4cf9d8ea030d" [accepted]
+INFO:     connection open
+INFO:memory_enhanced_main:WebSocket disconnected for session c0a300f6-dfae-4f57-98a5-4cf9d8ea030d
+INFO:     connection closed
+INFO:     103.110.48.15:0 - "GET /sessions/c0a300f6-dfae-4f57-98a5-4cf9d8ea030d/files HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [63827]

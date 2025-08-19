@@ -1,0 +1,108 @@
+Business Flow Prompt: Name Match Capability for Customer Due Diligence (CDD)
+Business Use Case:
+This capability enables automated name matching as required under the RBI Master Direction – KYC (2023) to perform Customer Due Diligence (CDD). It compares a "Source Name" (e.g., as per Officially Valid Document like PAN/Aadhaar) with a "Target Name" (e.g., entered by customer) by using an external Name Matching Service. The raw match percentage is processed using client-specific thresholds to derive a match category and a recommended action (e.g., Auto-approve, Manual Review, Reject).
+________________
+
+
+Phases in Capability:
+1. Request Handling & External Name Matching Service Call
+Goal: Accept and validate incoming name match requests, invoke the configured external service, and retrieve the raw match percentage.
+Trigger: An upstream system (e.g., Customer Onboarding UI, KYC Flow Engine) requests name matching.
+Input Fields:
+Field
+	Description
+	Required
+	Validation/Notes
+	Source Name
+	Official name to match from OVD
+	Yes
+	Basic cleanup (trim spaces)
+	Target Name
+	Name entered in customer application
+	Yes
+	Basic cleanup (trim spaces)
+	Client Identifier
+	Used to retrieve client-specific config
+	Optional
+	Default config used if not provided
+	Key Activities:
+* Validate request fields
+
+* Fetch client-specific configuration:
+
+   * Endpoint URL
+
+   * API keys / auth headers
+
+      * Prepare API payload (with source and target names)
+
+      * Authenticate and call external service (e.g., PAN Name Match API)
+
+      * Parse the raw namePercentage (0–100%)
+
+      * Handle errors and retries
+
+      * Log input, output, and internal request status (EXTERNAL_CALL_SUCCESS / FAILED)
+
+Outputs:
+         * Raw match percentage (e.g., 76%)
+
+         * Error metadata (if any)
+
+         * Persisted internal request record
+
+________________
+
+
+2. Threshold-Based Decisioning & Match Result Finalization
+Goal: Map raw match % into predefined match categories and recommended actions as per client config.
+Trigger: Completion of Phase 1 with a valid raw match %.
+Key Activities:
+            * Fetch client-specific threshold ranges:
+
+               * e.g., 90–100% → Strong Match → Auto-approve
+
+               * 70–89% → Medium Match → Manual Review
+
+               * Below 70% → Weak Match → Reject
+
+                  * Apply threshold logic
+
+                  * Create final result:
+
+                     * Match Category (Strong/Medium/Weak)
+
+                     * Recommended Action (Approve/Review/Reject)
+
+                        * Log full match record with timestamps and context
+
+                        * Send API response to upstream with:
+
+                           * Context ID
+
+                           * Raw % match
+
+                           * Final match category
+
+                           * Recommended action
+
+                           * Status message
+
+Outputs:
+                              * Final categorized response
+
+                              * Complete audit logs
+
+                              * Persistent decision record
+
+________________
+
+
+Design Considerations:
+                                 * Client-pluggable config support
+
+                                 * Stateless and auditable flow
+
+                                 * API-driven interaction with external and internal components
+
+                                 * Retry and fallback logic for resilient service invocation

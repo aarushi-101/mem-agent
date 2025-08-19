@@ -1,0 +1,111 @@
+Capability - Testing and Deployment Guide
+-----------------------------------------
+
+Note:
+- Do not ever generate a file for testing, I want you to test both mock and main services manually and find every issue if there and debug them according to the prompts provided.
+
+
+Test Execution
+Run the following commands to test both mock and main services:
+
+```bash
+# Test Mock Service
+cd /path/to/<mock-service>
+mvn clean test
+
+# Test Main Service
+cd /path/to/<main-service>
+mvn clean test
+
+If any tests fail, debug by checking:
+  - Test data patterns defined in the service specification
+  - Dependency resolution issues (use: mvn dependency:resolve)
+  - Logs and stack traces for root cause
+  - Correctness of mock responses and service expectations
+
+
+**Service Deployment**
+Start services in the following order:
+
+# 1. Ensure required databases (e.g., PostgreSQL) are up and available
+psql -U postgres -c '\l'
+# If not running: sudo service postgresql start
+# To create missing DB: psql -U postgres -c 'CREATE DATABASE <db-name>;'
+
+# 2. Start Mock Service (e.g., on port 8083)
+cd /path/to/<mock-service>
+mvn spring-boot:run
+# Resolve port conflicts with: lsof -i :8083
+
+# 3. Start Main Service (e.g., on port 8080)
+cd /path/to/<main-service>
+mvn spring-boot:run
+# Resolve port conflicts with: lsof -i :8080
+
+If any services fail to start, debug by:
+  - Checking port conflicts or logs for errors
+  - Verifying application.yml configurations
+  - Ensuring required services (e.g., DB) are reachable
+
+
+
+**Endpoint Testing**
+Once services are running, test the relevant endpoints:
+
+# Health Check
+curl http://localhost:8080/v1/<capability-name>/original/health
+curl http://localhost:8083/v1/<capability-name>/mock/health
+
+# Sample Request (modify based on service spec)
+curl -X POST http://localhost:8080/v1/<capability-name>/check \
+  -H "Content-Type: application/json" \
+  -d '{"sampleKey":"sampleValue"}'
+
+Verify expected response structure, status code, and trace headers.
+
+
+**Common Test Failures and Solutions**
+  Port Conflict
+    - Symptom: "Address already in use"
+    - Fix: lsof -i :<port> → kill -9 <PID>
+
+  Service Connectivity
+    - Symptom: Main service can’t connect to mock
+    - Fix: Check mock base URL in application.yml
+
+  Missing DB or Connection Failure
+    - Symptom: DB errors on service startup
+    - Fix: Ensure DB is running and exists
+
+  Dependency Issues
+    - Symptom: ClassNotFound or build errors
+    - Fix: mvn dependency:resolve or mvn dependency:tree
+
+  Test Data Format
+    - Symptom: Tests fail in CI/CD but pass locally
+    - Fix: Ensure test data matches pattern defined in business logic
+
+
+**Automated Error Resolution**
+# Kill conflicting processes
+lsof -i :8080
+lsof -i :8083
+kill -9 <PID>
+
+# Start database if needed
+sudo service postgresql start
+psql -U postgres -c 'CREATE DATABASE <db-name>;'
+
+# Resolve dependency issues
+mvn dependency:resolve
+
+
+Final Verification Checklist
+  - All services start without error
+  - Health endpoints return 200 OK
+  - All tests pass locally
+  - Manual API tests return expected results
+  - Logs show masked PII (if applicable)
+  - Retry logic, if implemented, functions as expected
+  - X-Trace-Id header is present in responses
+  - Admin/monitoring endpoints function as expected
